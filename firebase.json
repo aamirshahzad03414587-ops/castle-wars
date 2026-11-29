@@ -43,6 +43,13 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/castle-wars.apk",
+        "destination": "https://github.com/aamirshahzad03414587-ops/castle-wars/releases/download/v0.9.0/castle-wars.apk",
+        "type": 302
+      }
     ]
   },
   "emulators": {
