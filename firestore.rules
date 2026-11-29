@@ -1,0 +1,100 @@
+rules_version = '2';
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// states/{stateId}/castles/{uid}
+//   One kingdom's private castles. Owner-only read. A full state partition
+//   can later move to its own Firebase project.
+//   Subcollection heroes/{heroId}: owner-only.
+//
+// states/{stateId}/public/{uid}
+//   Banners for that kingdom's map and leaderboard. Any signed-in player
+//   may read them, including during a cross-state war.
+//
+// states/{stateId}/battles/{battleId}
+//   Marches inside one kingdom. Readable by the attacker or the defender.
+//
+// realmDirectory/{stateId}
+//   Shared directory: name, sequence, castle count, cap, status.
+// realmConfig/live
+//   Shared cap and war-window config. Signed-in read.
+// playerDirectory/{uid}
+//   Which kingdom a player belongs to. Owner read.
+// warBattles/{battleId}
+//   Cross-state marches, kept in the shared layer so kingdoms can split later.
+// warWeeks/{weekKey}/shards/{shardId}
+//   Sharded kingdom-war scores.
+//
+// usernames, abilityIndex, counters stay global and server-written.
+// Clients never write game state.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /states/{stateId}/castles/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+
+      match /heroes/{heroId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+
+    match /states/{stateId}/public/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /states/{stateId}/battles/{battleId} {
+      allow read: if signedIn() && (resource.data.attackerId == request.auth.uid || resource.data.defenderId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /realmDirectory/{stateId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /realmConfig/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /playerDirectory/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /warBattles/{battleId} {
+      allow read: if signedIn() && (resource.data.attackerId == request.auth.uid || resource.data.defenderId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /warWeeks/{weekKey}/shards/{shardId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /counters/{shard} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /usernames/{slug} {
+      allow read, write: if false;
+    }
+
+    match /abilityIndex/{shard} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

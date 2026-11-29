@@ -1,0 +1,21 @@
+# Free web service for the Castle Wars API. Spark Firebase stays the database
+# and the host for the client. This process is the only writer.
+services:
+  - type: web
+    name: castle-wars-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run build -w server
+    startCommand: npm start -w server
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://castle-wars-dtc.web.app,https://castle-wars-dtc.firebaseapp.com

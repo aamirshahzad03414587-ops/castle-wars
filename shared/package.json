@@ -1,0 +1,9 @@
+{
+  "name": "@castle-wars/shared",
+  "private": true,
+  "version": "0.9.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

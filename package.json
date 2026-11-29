@@ -1,0 +1,24 @@
+{
+  "name": "castle-wars",
+  "private": true,
+  "version": "0.9.0",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n emu,api,web -c yellow,green,cyan \"npm run emu\" \"npm run api\" \"npm run web\"",
+    "emu": "npx -y firebase-tools@latest emulators:start --only auth,firestore --project demo-castle-wars",
+    "api": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8086 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-castle-wars FIREBASE_PROJECT_ID=demo-castle-wars PORT=8787 npm run dev -w server",
+    "web": "npm run dev -w client",
+    "test": "vitest run",
+    "build": "npm run build -w server && npm run build -w client && node scripts/stage-apk.mjs",
+    "start": "npm start -w server",
+    "typecheck": "npm run build -w client"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "vitest": "^3.2.4"
+  }
+}

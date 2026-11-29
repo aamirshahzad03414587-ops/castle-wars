@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "castle-wars-dtc",
+    "demo": "demo-castle-wars"
+  }
+}
