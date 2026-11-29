@@ -22,3 +22,6 @@ database-debug.log
 
 shared/src/**/*.js
 client/vite.config.js
+
+# Built APK staged for Hosting/GitHub Releases; do not commit binaries.
+release/
